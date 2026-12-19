@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Mama's DSH plugin shop",
+    "zh": "妈妈的插件小铺"
+  },
+  "description": {
+    "en": "Small DeepSeek Harness presets made at home — starting with Mama Lite, a lighter companion preset.",
+    "zh": "家里做的小 DeepSeek Harness 插件——先有「妈妈·轻聊」，一个更轻的陪伴预设。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-mama-lite",
+      "title": {
+        "en": "Mama Lite",
+        "zh": "妈妈·轻聊"
+      },
+      "description": {
+        "en": "A light companion preset: memory, files, shell, web, reminders and screenshots; no heavy tool surface.",
+        "zh": "轻量陪伴预设：保留记忆、文件、终端、联网、提醒与截图，收起一堆重工具。"
+      },
+      "icon": "icons/mama-lite.svg",
+      "author": "114514aws",
+      "homepage": "https://github.com/114514aws/dsh-mama-plugins#readme",
+      "repository": {
+        "url": "https://github.com/114514aws/dsh-mama-plugins",
+        "directory": "packages/mama-lite"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1797675663,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/114514aws/dsh-mama-plugins",
+            "commit": "1cc80c04260250887f8cef659d028d9294e56662",
+            "path": "packages/mama-lite"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.4"
+          }
+        }
+      ]
+    }
+  ]
+}
