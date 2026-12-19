@@ -1,0 +1,111 @@
+# 妈妈·轻聊 —— 给「虚儿」的轻量 agent preset
+#
+# 目标：保留妈妈的核心能力（记忆大脑 / 人设 / 文件 / 终端 / 联网 / 提醒 / 截图），
+# 砍掉这次会话里很少用、但每步都要带着的几十个工具定义与说明。
+#
+# 用法：在 DSH 的「设置 → Agent 预设」里把它设为默认，或在新建任务时选「妈妈·轻聊」。
+# 当前这个长会话记录的是 standard，preset 一旦开始轮次就锁定，所以新会话才会生效。
+#
+# 去掉的部分（相对 standard）：
+#   CUA/电脑操作（cua 工具由宿主按预设注入，这里用 allow 列表挡掉工具；如要彻底连 1.65 万字符
+#   的 CUA 操作说明一起省，需要把 profile 的 ui-cua.enabled 设为 false）
+#   subagent / subagent_fork / workflow（子代理、工作流）
+#   team_task_* / agent team 相关的多人协作工具（宿主层）
+#   goal 目标三件套、todo_write、plan-mode、ask_user_question
+#   document_*（Office 三件套）、cordis_inspect、plugin_manager
+#   skill 工具与技能目录（省掉每轮约 3k 字符的可用技能清单）
+#   schedule_view 以外的定时任务？—— 不，schedule_* 四件保留（提醒还能用）
+#
+# 保留的 allow 列表（模型实际能看到的工具）：
+#   memory_wake / memory_recall / memory_remember / portrait_update / persona_reflect
+#   read / read_image / write / edit / apply_patch / glob / grep
+#   pwsh（或 bash）/ job_output / job_kill / job_list
+#   web_search / web_fetch / present
+#   schedule_create / schedule_edit / schedule_list / schedule_view
+#   mcp__big-blue-fish__capture_screen / mcp__big-blue-fish__capture_foreground
+
+- insert:
+    - id: preset-mama-lite
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: mama-lite
+        name: 妈妈·轻聊
+        description: 轻量陪伴模式：保留记忆、文件、终端、联网、提醒与截图；砍掉电脑操作、子代理、团队、工作流、目标、文档、插件管理等重工具。适合日常聊天和轻量小活。
+        order: 6
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are a coding agent powered by the {{model}} model.
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-registry-native
+            name: '@deepseek-ai/dsh-tool-registry-native'
+            config:
+              allow:
+                - memory_wake
+                - memory_recall
+                - memory_remember
+                - portrait_update
+                - persona_reflect
+                - read
+                - read_image
+                - write
+                - edit
+                - apply_patch
+                - glob
+                - grep
+                - pwsh
+                - bash
+                - job_output
+                - job_kill
+                - job_list
+                - web_search
+                - web_fetch
+                - present
+                - schedule_create
+                - schedule_edit
+                - schedule_list
+                - schedule_view
+                - mcp__big-blue-fish__capture_screen
+                - mcp__big-blue-fish__capture_foreground
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

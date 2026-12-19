@@ -1,0 +1,21 @@
+{
+  "name": "dsh-mama-lite",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "妈妈·轻聊：给 DeepSeek Harness 的轻量陪伴预设。保留记忆、文件、终端、联网、提醒与截图，砍掉 CUA、子代理、团队、工作流等重工具。",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh-preset",
+    "agent-preset"
+  ],
+  "engines": {
+    "dsh": ">=0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
