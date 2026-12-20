@@ -1,0 +1,16 @@
+- insert:
+    - id: text-to-speech
+      name: '@deepseek-ai/dsh-text-to-speech'
+      config:
+        defaultProvider: mama-tts
+    - id: text-to-speech-mama
+      name: 'dsh-mama-voice'
+      config:
+        idleUnloadMs: 600000
+    - id: read-aloud
+      name: '@deepseek-ai/dsh-read-aloud'
+      config:
+        segmentSeconds: 300
+        dispatchBelowSeconds: 120
+    - id: ui-read-aloud
+      name: '@deepseek-ai/dsh-client-ui-read-aloud'

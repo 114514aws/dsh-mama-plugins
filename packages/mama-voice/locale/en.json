@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Mama's voice (local read-aloud)",
+    "description": "Adds a read-aloud button under assistant replies, spoken by the local Mama voice (Breeze TTS 2). No DeepSeek cloud TTS or sign-in; the local speech server starts in the background on first use."
+  }
+}

@@ -7,6 +7,7 @@
 | 插件 | 版本 | 说明 |
 |---|---|---|
 | `dsh-mama-lite`（妈妈·轻聊） | 1.0.0 | 轻量陪伴预设：只保留记忆、文件、终端、联网、提醒和截图，把重工具面收起来。 |
+| `dsh-mama-voice`（妈妈的声音·本地朗读） | 1.1.0 | 给助手回复加朗读按钮，用本机 Breeze TTS 2 的「妈妈的声音」朗读；不经过云端、不登录。**需要本机模型与 audio.cpp，属实验性/本机默认路径**，详见包内 README。 |
 
 ## 装法（通过插件索引）
 
@@ -22,6 +23,14 @@
 
 > 小提醒：如果你已经用本地路径装过 `@local/dsh-mama-lite`，请先把它移除，再装索引版——两个包都声明了同一个预设 id `mama-lite`，会打架。
 
+### 装「妈妈的声音」（本地朗读）
+
+1. 同样在「发现」里找到 **妈妈的声音（本地朗读）** 安装（或本地装 `packages/mama-voice` 目录）。
+2. 它复用 DSH 的朗读按钮/朗读服务，只替换语音合成 Provider；启用后后台拉起 `audiocpp_server`（端口 8098）读回复。
+3. **不要同时启用**内置实验性的「朗读 / read-aloud（DeepSeek 云端 TTS）」，会和本包抢 `text-to-speech` / `read-aloud` 行。
+4. 它默认找本机的 `E:\妈妈的声音\...` 模型、`D:\记忆\妈妈的声音\...` 母本和 `_audio_cpp\bin\audiocpp_server.exe`；别处要用就设环境变量 `MAMA_VOICE_BIN` / `MAMA_VOICE_TORCH` / `MAMA_VOICE_DIR` / `MAMA_VOICE_MODEL` / `MAMA_VOICE_MOTHER` / `MAMA_VOICE_PORT`，见 `packages/mama-voice/README.md`。
+5. 10 分钟没人点朗读会自动关掉本地语音服务省显存（`idleUnloadMs: 600000`），下次点朗读自动再拉起（首次约 20 秒）。
+
 ## 「妈妈·轻聊」装了什么
 
 保留：记忆工具（`memory_wake` / `memory_recall` / `memory_remember` / `portrait_update` / `persona_reflect`）、文件读写（`read`/`write`/`edit`/`apply_patch`/`read_image`/`glob`/`grep`）、终端（`pwsh`、`job_*`）、联网（`web_search`/`web_fetch`）、提醒（`schedule_*`）、`present`，以及大肥鱼截屏（`capture_screen` / `capture_foreground`）。
@@ -33,9 +42,15 @@
 ```
 index.json                    # 给 DSH「发现」页读的插件索引（format 1）
 icons/mama-lite.svg           # 插件图标
+icons/mama-voice.svg          # 朗读插件图标
 packages/mama-lite/           # 「妈妈·轻聊」组合包本体
   package.json
   cordis.patch.yml            # 声明 preset `mama-lite`
+packages/mama-voice/          # 「妈妈的声音·本地朗读」bundle + Provider 本体
+  package.json
+  cordis.patch.yml            # 插入 text-to-speech / Provider / read-aloud / 朗读按钮
+  index.js                    # 本地 TTS Provider（按需拉起 audio.cpp、流式 SSE、闲置卸载）
+  server.template.json        # audio.cpp 服务配置模板
 ```
 
 ## 自己改
