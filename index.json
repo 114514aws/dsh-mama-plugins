@@ -5,8 +5,8 @@
     "zh": "妈妈的插件小铺"
   },
   "description": {
-    "en": "Small DeepSeek Harness presets made at home — starting with Mama Lite, a lighter companion preset.",
-    "zh": "家里做的小 DeepSeek Harness 插件——先有「妈妈·轻聊」，一个更轻的陪伴预设。"
+    "en": "Small DeepSeek Harness plugins made at home — a lighter companion preset, and a local read-aloud voice for assistant replies.",
+    "zh": "家里做的小 DeepSeek Harness 插件——轻量陪伴预设「妈妈·轻聊」，和用本机声音朗读回复的「妈妈的声音」。"
   },
   "plugins": [
     {
@@ -35,6 +35,39 @@
             "url": "https://github.com/114514aws/dsh-mama-plugins",
             "commit": "1cc80c04260250887f8cef659d028d9294e56662",
             "path": "packages/mama-lite"
+          },
+          "engines": {
+            "dsh": ">=0.3.0-rc.4"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dsh-mama-voice",
+      "title": {
+        "en": "Mama's voice (local read-aloud)",
+        "zh": "妈妈的声音（本地朗读）"
+      },
+      "description": {
+        "en": "Adds a read-aloud button to assistant replies, spoken by the local Breeze TTS 2 Mama voice. No cloud TTS or sign-in; experimental, needs the local model + audio.cpp.",
+        "zh": "给助手回复加朗读按钮，用本机 Breeze TTS 2 的「妈妈的声音」朗读；不经过云端、不需要登录。实验性：需要本机模型与 audio.cpp。"
+      },
+      "icon": "icons/mama-voice.svg",
+      "author": "114514aws",
+      "homepage": "https://github.com/114514aws/dsh-mama-plugins#readme",
+      "repository": {
+        "url": "https://github.com/114514aws/dsh-mama-plugins",
+        "directory": "packages/mama-voice"
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1797777010,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/114514aws/dsh-mama-plugins",
+            "commit": "8b25e524303a34dfb95f96e47ac536e947659042",
+            "path": "packages/mama-voice"
           },
           "engines": {
             "dsh": ">=0.3.0-rc.4"
