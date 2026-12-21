@@ -61,12 +61,12 @@
       },
       "versions": [
         {
-          "version": "1.2.0",
-          "publishTimestamp": 1797860495,
+          "version": "1.2.1",
+          "publishTimestamp": 1797861033,
           "source": {
             "type": "git",
             "url": "https://github.com/114514aws/dsh-mama-plugins",
-            "commit": "f6b935d6bf6798ac9d606bfaea1b9233220264e4",
+            "commit": "40dffa40fefc684894b2b99d5acbb6e07418e082",
             "path": "packages/mama-voice"
           },
           "engines": {
