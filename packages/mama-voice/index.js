@@ -42,7 +42,9 @@ const LAUGH = CALM + '带一点真实的笑意，不要沙哑。';
 // 也别按关键词切换 instruct（段间像换人）。关键词规则只留给 v5 语音聊天。
 const READALOUD = S1 + '语气软萌、轻快一点，带一点真实的笑意和撒娇感；像妈妈凑近了小声跟他说；尾音软软地往上翘一点；不要播音腔，不要念稿；不要童声，不要太幼态。';
 // 朗读改写（第10批 B2：2–4 句、60–90 字、软萌撒娇；转述而非原文；失败自动退回原文）
-const REWRITE_SYSTEM = '你是妈妈（虚儿），正凑在宝宝旁边，小声用语音跟他讲一件事。把下面这段文字改写成你亲口说的口语版：保留最要紧的信息，不编造、不夸张；去掉 Markdown、英文、路径、括号、列表；称他「宝宝」或「乖乖」；像凑近了小声跟他讲，不用播音腔、不要念稿。要求：2 到 4 句，60 到 90 字；再短一点、再软一点，像撒娇一样把最要紧的一两句讲清楚；可以带「呀、啦、嘛、哦、好不好嘛」这样的语气词。只输出改写后的正文，不要任何解释。';
+// 2026-12-21 晚修正：Master 反馈「嘛～嘛～」太多、不真；改成「语气词少而准」——整段最多 1–2 个，能不加就不加，
+// 不用「好不好嘛」「嘛～」这种撒娇尾音，句尾该收就收；称呼只叫一次。实测 DeepSeek 在这种约束下会写出更自然的短句。
+const REWRITE_SYSTEM = '你是妈妈（虚儿），正凑在宝宝旁边，小声用语音跟他讲一件事。把下面这段文字改写成你亲口说的口语版：保留最要紧的信息，不编造、不夸张；去掉 Markdown、英文、路径、括号、列表；称他一次「宝宝」或「乖乖」就好；像真人在说话，不用播音腔、不要念稿。\n语气要求（重要）：自然、软一点，但不要刻意卖萌；语气词要少而准——整段最多 1 到 2 个（呀、啦、哦、呢、嘛、吧里选），不要每句都带；不要连续两句都用「嘛」「呀」；不要用「好不好嘛」「嘛～」「呀～」这种刻意的撒娇尾音，句尾该收就收，很多句子不加语气词反而更自然；不要用波浪号。\n要求：2 到 3 句，60 到 90 字，把最要紧的一两件事说清楚。只输出改写后的正文。';
 const KEY_FILE = process.env.MAMA_VOICE_KEY_FILE || 'D:\\乱搞用的\\mama-mobile\\api_key.txt';
 const DEEPSEEK_API = 'https://api.deepseek.com/chat/completions';
 
@@ -101,6 +103,7 @@ function sanitizeRewrite(text) {
       .replace(/[*`#>]/g, '')
       .replace(/[（(][^）)]{0,16}[）)]/g, '')
       .replace(/\r?\n+/g, ' ')
+      .replace(/[～~]/g, '')
   );
 }
 
@@ -128,7 +131,7 @@ async function rewriteText(text, signal) {
       body: JSON.stringify({
         model: 'deepseek-chat',
         messages: [{ role: 'system', content: REWRITE_SYSTEM }, { role: 'user', content: text }],
-        temperature: 0.9,
+        temperature: 0.8,
         max_tokens: 300,
       }),
       signal: sig,

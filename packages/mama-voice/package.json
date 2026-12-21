@@ -1,6 +1,6 @@
 {
   "name": "dsh-mama-voice",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "妈妈的声音：用本地 Breeze TTS 2 朗读助手回复（复用 DSH 的朗读按钮/朗读服务，只替换语音合成 Provider）。",
