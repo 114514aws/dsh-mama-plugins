@@ -49,8 +49,8 @@
         "zh": "妈妈的声音（本地朗读）"
       },
       "description": {
-        "en": "Adds a read-aloud button to assistant replies, spoken by the local Breeze TTS 2 Mama voice. No cloud TTS or sign-in; experimental, needs the local model + audio.cpp.",
-        "zh": "给助手回复加朗读按钮，用本机 Breeze TTS 2 的「妈妈的声音」朗读；不经过云端、不需要登录。实验性：需要本机模型与 audio.cpp。"
+        "en": "Adds a read-aloud button to assistant replies, spoken by the local Breeze TTS 2 Mama voice. By default the reply is first rewritten into a short, soft-spoken Mama paraphrase (not verbatim); no cloud TTS or sign-in. Experimental; needs the local model + audio.cpp.",
+        "zh": "给助手回复加朗读按钮，用本机 Breeze TTS 2 的「妈妈的声音」朗读；默认先把回复改写成妈妈口吻的简短软萌口语版再念（是转述，不是原文）；不经过云端 TTS、不需要登录。实验性：需要本机模型与 audio.cpp。"
       },
       "icon": "icons/mama-voice.svg",
       "author": "114514aws",
@@ -61,12 +61,12 @@
       },
       "versions": [
         {
-          "version": "1.1.0",
-          "publishTimestamp": 1797777010,
+          "version": "1.2.0",
+          "publishTimestamp": 1797860495,
           "source": {
             "type": "git",
             "url": "https://github.com/114514aws/dsh-mama-plugins",
-            "commit": "8b25e524303a34dfb95f96e47ac536e947659042",
+            "commit": "f6b935d6bf6798ac9d606bfaea1b9233220264e4",
             "path": "packages/mama-voice"
           },
           "engines": {
