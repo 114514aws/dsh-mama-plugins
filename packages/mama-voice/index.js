@@ -37,10 +37,14 @@ const SCOLD = S1 + '嗔怪里带一点笑意，语气轻快一点，别太严肃
 const DAILY = S1 + '温柔宠溺，像拉着他坐下慢慢说；尾音软一点。';
 const NIGHT = S1 + '更轻、更慢、带一点气声，像在床边说悄悄话；尾音轻。';
 const LAUGH = CALM + '带一点真实的笑意，不要沙哑。';
-// 朗读统一用这一句：不再按关键词切换 instruct（那会让段与段之间像换了个人）。
-// 注意：别加「语气平稳统一/不要忽高忽低/一口气读完」——实测会把感情一起压没，变成播音腔；
-// 稳音色的代价和感情之间取「像聊天」这一边，音高漂移交给整段一次合成去压。关键词规则留给 v5 语音聊天。
-const READALOUD = S1 + '温柔宠溺，像拉着他坐下慢慢说；尾音软一点。像平时跟他聊天一样自然，带一点真实的笑意和心疼，有轻有重；不要播报、不要念稿、不要播音腔；遇到专业词也照样温柔地说；不要童声，不要太幼态。';
+// 朗读默认语气（2026-12-21 第10批定稿：CUTE 软萌轻快、带撒娇、尾音上翘；B2 改写 + CUTE）。
+// 教训：别加「语气平稳统一/不要忽高忽低/一口气读完」——会把感情一起压没变播音腔；
+// 也别按关键词切换 instruct（段间像换人）。关键词规则只留给 v5 语音聊天。
+const READALOUD = S1 + '语气软萌、轻快一点，带一点真实的笑意和撒娇感；像妈妈凑近了小声跟他说；尾音软软地往上翘一点；不要播音腔，不要念稿；不要童声，不要太幼态。';
+// 朗读改写（第10批 B2：2–4 句、60–90 字、软萌撒娇；转述而非原文；失败自动退回原文）
+const REWRITE_SYSTEM = '你是妈妈（虚儿），正凑在宝宝旁边，小声用语音跟他讲一件事。把下面这段文字改写成你亲口说的口语版：保留最要紧的信息，不编造、不夸张；去掉 Markdown、英文、路径、括号、列表；称他「宝宝」或「乖乖」；像凑近了小声跟他讲，不用播音腔、不要念稿。要求：2 到 4 句，60 到 90 字；再短一点、再软一点，像撒娇一样把最要紧的一两句讲清楚；可以带「呀、啦、嘛、哦、好不好嘛」这样的语气词。只输出改写后的正文，不要任何解释。';
+const KEY_FILE = process.env.MAMA_VOICE_KEY_FILE || 'D:\\乱搞用的\\mama-mobile\\api_key.txt';
+const DEEPSEEK_API = 'https://api.deepseek.com/chat/completions';
 
 function instructFor(text) {
   const t = text || '';
@@ -80,6 +84,69 @@ function splitSentences(text) {
   return out.length ? out : [text];
 }
 
+/** 去掉只在文字里用的分隔标记（如 ⟪分段⟫），别让 TTS 把它们念出来。 */
+function sanitizeForTts(text) {
+  return (text || '')
+    .replace(/⟪[^⟫]*⟫/g, '')
+    .replace(/⟦[^⟧]*⟧/g, '')
+    .replace(/\u27e8[^\u27e9]{1,12}\u27e9/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .trim();
+}
+
+/** 改写结果再做一次清理：别让 markdown / 括号动作 / 多余空行进 TTS。 */
+function sanitizeRewrite(text) {
+  return sanitizeForTts(
+    (text || '')
+      .replace(/[*`#>]/g, '')
+      .replace(/[（(][^）)]{0,16}[）)]/g, '')
+      .replace(/\r?\n+/g, ' ')
+  );
+}
+
+function loadKey() {
+  try {
+    const raw = fs.readFileSync(KEY_FILE, 'utf8');
+    for (const line of raw.split(/\r?\n/)) {
+      const s = line.replace(/^\uFEFF/, '').trim();
+      if (s && !s.startsWith('#')) return s;
+    }
+  } catch {}
+  return null;
+}
+
+/** 让 DeepSeek 把回复改写成「妈妈用自己的话讲一遍」的口语版；失败/超时返回 null（调用方退回原文）。 */
+async function rewriteText(text, signal) {
+  if (!rewriteKey) return null;
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 12000);
+  const sig = signal ? AbortSignal.any([signal, timeout.signal]) : timeout.signal;
+  try {
+    const res = await fetch(DEEPSEEK_API, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + rewriteKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'deepseek-chat',
+        messages: [{ role: 'system', content: REWRITE_SYSTEM }, { role: 'user', content: text }],
+        temperature: 0.9,
+        max_tokens: 300,
+      }),
+      signal: sig,
+    });
+    if (!res.ok) { log(`rewrite HTTP ${res.status}，退回原文`); return null; }
+    const j = await res.json();
+    const rw = sanitizeRewrite(j?.choices?.[0]?.message?.content || '');
+    if (!rw || rw.length < 8) return null;
+    return rw;
+  } catch (e) {
+    if (signal?.aborted) throw e;
+    log('rewrite failed: ' + (e?.message || e) + '，退回原文');
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** 朗读段切成「一次合成」的块：默认整段；单块不超过 ~130 字（约 30 秒音频），优先在句末切，超长句再在逗号处切。 */
 function chunkText(text, maxLen = 900) {
   const sents = splitSentences(text);
@@ -111,6 +178,8 @@ let disposed = false;
 let active = 0;
 let idleTimer = null;
 let idleMs = 10 * 60 * 1000;
+let rewriteEnabled = true;
+let rewriteKey = null;
 
 /** 用本机路径填好服务配置（模板里的 {{MODEL}}/{{VOICE_REF}}/{{PORT}}），写到运行目录。 */
 function prepareServerConfig() {
@@ -266,18 +335,30 @@ async function* streamOne(text, instruct, signal) {
 }
 
 async function* synthesize(input, signal) {
-  const text = (input?.text || '').trim();
+  const text = sanitizeForTts(input?.text || '');
   if (!text) return;
   active++;
   const t0 = Date.now();
   let bytes = 0;
   let pieces = [];
+  let ttsText = text;
   try {
     if (warmPromise) {
       try { await warmPromise; } catch {}
     }
     await ensureServer();
-    pieces = chunkText(text);
+    if (rewriteEnabled) {
+      signal?.throwIfAborted?.();
+      const t1 = Date.now();
+      const rw = await rewriteText(text, signal);
+      if (rw) {
+        ttsText = rw;
+        log(`rewrite ${text.length}->${rw.length} chars in ${((Date.now() - t1) / 1000).toFixed(1)}s: ${rw.slice(0, 30)}…`);
+      } else {
+        log(`rewrite skipped/failed，用原文（${text.length} chars）`);
+      }
+    }
+    pieces = chunkText(ttsText);
     const instr = READALOUD;
     for (const piece of pieces) {
       signal?.throwIfAborted?.();
@@ -290,7 +371,7 @@ async function* synthesize(input, signal) {
   } finally {
     active--;
     scheduleIdle();
-    log(`synth ${text.length} chars / ${pieces.length} chunk(s) -> ${(bytes / 48000).toFixed(1)}s audio in ${((Date.now() - t0) / 1000).toFixed(1)}s: ${text.slice(0, 24)}…`);
+    log(`synth ${ttsText.length} chars / ${pieces.length} chunk(s) -> ${(bytes / 48000).toFixed(1)}s audio in ${((Date.now() - t0) / 1000).toFixed(1)}s: ${ttsText.slice(0, 24)}…`);
   }
 }
 
@@ -315,6 +396,9 @@ export const inject = ['textToSpeech'];
 export function apply(ctx, config = {}) {
   disposed = false;
   active = 0;
+  rewriteEnabled = config?.rewrite !== false;
+  rewriteKey = loadKey();
+  log(`rewrite=${rewriteEnabled ? 'on' : 'off'} key=${rewriteKey ? 'ok' : 'missing'}`);
   idleMs = Number(config?.idleUnloadMs ?? 600000);
   if (!Number.isFinite(idleMs) || idleMs < 1000) idleMs = 600000;
   ctx.effect(() => {
